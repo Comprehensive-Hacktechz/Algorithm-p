@@ -28,7 +28,11 @@ class AlgorithmAPIHandler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             request = json.loads(self.rfile.read(length))
+            if not isinstance(request, dict):
+                raise ValueError("request body must be a JSON object")
             prices = request["prices"]
+            if not isinstance(prices, list):
+                raise ValueError("prices must be a JSON array")
             engine = TradingEngine(
                 short_period=int(request.get("short_period", 3)),
                 long_period=int(request.get("long_period", 5)),

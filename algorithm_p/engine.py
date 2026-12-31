@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import Enum
+import math
 from typing import Iterable
 
 
@@ -56,16 +57,20 @@ class TradingEngine:
         risk_percent: float = 1.0,
         stop_loss_percent: float = 2.0,
     ) -> None:
+        if not math.isfinite(capital) or capital <= 0:
+            raise ValueError("capital must be a finite positive number")
+        if not math.isfinite(risk_percent) or risk_percent <= 0 or risk_percent > 100:
+            raise ValueError("risk_percent must be between 0 and 100")
+        if (
+            not math.isfinite(stop_loss_percent)
+            or stop_loss_percent <= 0
+            or stop_loss_percent > 100
+        ):
+            raise ValueError("stop_loss_percent must be between 0 and 100")
         if short_period < 1:
             raise ValueError("short_period must be at least 1")
         if long_period <= short_period:
             raise ValueError("long_period must be greater than short_period")
-        if capital <= 0:
-            raise ValueError("capital must be positive")
-        if risk_percent <= 0 or risk_percent > 100:
-            raise ValueError("risk_percent must be between 0 and 100")
-        if stop_loss_percent <= 0 or stop_loss_percent > 100:
-            raise ValueError("stop_loss_percent must be between 0 and 100")
 
         self.short_period = short_period
         self.long_period = long_period
@@ -88,16 +93,16 @@ class TradingEngine:
         return ema_values
 
     def position_size(self, price: float) -> float:
-        if price <= 0:
-            raise ValueError("price must be positive")
+        if not math.isfinite(price) or price <= 0:
+            raise ValueError("price must be a finite positive number")
         risk_amount = self.capital * (self.risk_percent / 100)
         risk_per_share = price * (self.stop_loss_percent / 100)
         return max(0.0, risk_amount / risk_per_share)
 
     def decide(self, prices: Iterable[float], symbol: str = "ASSET") -> Decision:
         values = [float(price) for price in prices]
-        if any(price <= 0 for price in values):
-            raise ValueError("prices must be positive")
+        if any(not math.isfinite(price) or price <= 0 for price in values):
+            raise ValueError("prices must be finite positive numbers")
         if len(values) < self.long_period:
             return Decision(Side.HOLD, symbol, 0.0, "Insufficient price history")
 

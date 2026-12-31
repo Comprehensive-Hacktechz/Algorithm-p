@@ -1,6 +1,7 @@
 """A safe in-memory broker interface."""
 
 from dataclasses import dataclass
+import math
 
 from .engine import MarketSnapshot, Side
 
@@ -20,7 +21,11 @@ class InMemoryBroker:
         self.orders: list[BrokerResult] = []
 
     def submit(self, snapshot: MarketSnapshot, side: Side, quantity: float) -> BrokerResult:
-        if side == Side.HOLD or quantity <= 0:
+        if not math.isfinite(quantity) or quantity < 0:
+            raise ValueError("quantity must be a finite non-negative number")
+        if side == Side.HOLD:
+            result = BrokerResult(True, side, snapshot.symbol, 0.0, "No order submitted")
+        elif side == Side.BUY and quantity <= 0:
             result = BrokerResult(True, side, snapshot.symbol, 0.0, "No order submitted")
         elif side == Side.BUY:
             self.positions[snapshot.symbol] = (
@@ -32,7 +37,8 @@ class InMemoryBroker:
             if held <= 0:
                 result = BrokerResult(False, side, snapshot.symbol, 0.0, "No position to sell")
             else:
-                self.positions[snapshot.symbol] = 0.0
-                result = BrokerResult(True, side, snapshot.symbol, held, "Simulated sell")
+                sold = held if quantity == 0 else min(quantity, held)
+                self.positions[snapshot.symbol] = held - sold
+                result = BrokerResult(True, side, snapshot.symbol, sold, "Simulated sell")
         self.orders.append(result)
         return result
