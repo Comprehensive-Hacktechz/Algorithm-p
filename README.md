@@ -1,23 +1,49 @@
 # Algorithm-p
 
-Algorithm-p is a dependency-free Python framework for rule-based trading applications.
-It provides an EMA crossover strategy, simulated broker, desktop Tkinter app,
-mobile-compatible HTTP JSON API, optional serial hardware adapter, and CLI.
+Algorithm-p is a dependency-free Python toolkit for testing moving-average
+crossover trading strategies. It also provides a portable EMA engine,
+simulated broker, desktop Tkinter app, mobile-compatible HTTP JSON API,
+optional serial hardware adapter, and command-line interface.
 
-> This software does not execute real trades. Add a licensed broker integration only after testing and regulatory review.
+> This software does not execute real trades. It is for research and testing;
+> add a licensed broker integration only after testing and regulatory review.
 
-## Run
+## Install
+
+Python 3.11 or newer is required.
 
 ```bash
-python -m algorithm_p.cli 100 101 103 102 104
-python -m algorithm_p.desktop
-python -m algorithm_p.api
+python -m pip install -e .
 ```
 
-To use the command-line interface:
+## Use
+
+```python
+from algorithm_p import backtest_moving_average
+
+result = backtest_moving_average(
+    [100, 101, 102, 105, 104, 108, 112],
+    fast_window=2,
+    slow_window=4,
+)
+
+print(result.final_value)
+print(result.return_pct)
+print(result.trades)
+```
+
+For a CSV backtest, run:
 
 ```bash
-python -m algorithm_p.cli 100 101 103 102 104
+algorithm-p prices.csv --column close --fast 5 --slow 20
+```
+
+For an EMA decision, pass prices directly:
+
+```bash
+algorithm-p 100 101 103 102 104 --capital 10000 --risk 1
+python -m algorithm_p.desktop
+python -m algorithm_p.api
 ```
 
 The API listens on `http://127.0.0.1:8080`. POST a price history to `/decision`:
@@ -31,16 +57,11 @@ Hardware devices can implement `algorithm_p.hardware.DeviceAdapter` or use
 
 ## Test and publish
 
-Run the dependency-free test suite locally with:
-
 ```bash
-python -m unittest discover -s tests -v
+python -m pip install -e . pytest build
+python -m pytest
+python -m build
 ```
 
-GitHub Actions runs tests on Python 3.10–3.14 for pushes and pull requests. To
-publish a package, update the version in `pyproject.toml`, create a matching
-GitHub release tag such as `v0.2.0`, and publish the release. The release job
-builds a wheel and publishes it to PyPI using GitHub's trusted publishing
-(OIDC); configure a PyPI trusted publisher for `Comprehensive-Hacktechz/Algorithm-p`
-and `.github/workflows/python.yml` in the `pypi` environment before the first
-release. For a new PyPI project, configure it as a pending publisher.
+GitHub Actions tests supported Python versions and publishes tagged releases
+through PyPI trusted publishing (OIDC).
