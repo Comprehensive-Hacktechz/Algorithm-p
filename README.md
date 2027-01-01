@@ -1,2 +1,46 @@
 # Algorithm-p
-short for algorithmic trading software) is a program that automatically places, modifies, or exits financial trades based on rules you set in advance—like price levels, indicators, timing, or volume. Instead of clicking buy or sell by hand, you connect the software to a brokerage account (often via an API) so orders fire as soon as your condition
+
+Algorithm-p is a dependency-free Python toolkit for testing moving-average
+crossover trading strategies. It provides simple indicators, a deterministic
+backtester, and a CSV command-line interface.
+
+> This project is for research and testing. It does not place real trades or
+> guarantee investment performance.
+
+## Install
+
+Python 3.11 or newer is required.
+
+```bash
+python -m pip install -e .
+```
+
+## Use
+
+```python
+from algorithm_p import backtest_moving_average
+
+result = backtest_moving_average(
+    [100, 101, 102, 105, 104, 108, 112],
+    fast_window=2,
+    slow_window=4,
+)
+
+print(result.final_value)
+print(result.return_pct)
+print(result.trades)
+```
+
+Run a CSV file with a `close` column:
+
+```bash
+algorithm-p prices.csv --column close --fast 5 --slow 20
+```
+
+## Test and build
+
+```bash
+python -m pip install -e . pytest build
+python -m pytest
+python -m build
+```
