@@ -1,11 +1,12 @@
 # Algorithm-p
 
 Algorithm-p is a dependency-free Python toolkit for testing moving-average
-crossover trading strategies. It provides simple indicators, a deterministic
-backtester, and a CSV command-line interface.
+crossover trading strategies. It also provides a portable EMA engine,
+simulated broker, desktop Tkinter app, mobile-compatible HTTP JSON API,
+optional serial hardware adapter, and command-line interface.
 
-> This project is for research and testing. It does not place real trades or
-> guarantee investment performance.
+> This software does not execute real trades. It is for research and testing;
+> add a licensed broker integration only after testing and regulatory review.
 
 ## Install
 
@@ -31,16 +32,36 @@ print(result.return_pct)
 print(result.trades)
 ```
 
-Run a CSV file with a `close` column:
+For a CSV backtest, run:
 
 ```bash
 algorithm-p prices.csv --column close --fast 5 --slow 20
 ```
 
-## Test and build
+For an EMA decision, pass prices directly:
+
+```bash
+algorithm-p 100 101 103 102 104 --capital 10000 --risk 1
+python -m algorithm_p.desktop
+python -m algorithm_p.api
+```
+
+The API listens on `http://127.0.0.1:8080`. POST a price history to `/decision`:
+
+```json
+{"prices":[100,101,103,102,104],"capital":10000,"risk_percent":1}
+```
+
+Hardware devices can implement `algorithm_p.hardware.DeviceAdapter` or use
+`SerialDeviceAdapter` with a platform serial port and JSON-lines protocol.
+
+## Test and publish
 
 ```bash
 python -m pip install -e . pytest build
 python -m pytest
 python -m build
 ```
+
+GitHub Actions tests supported Python versions and publishes tagged releases
+through PyPI trusted publishing (OIDC).

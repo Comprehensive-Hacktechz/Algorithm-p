@@ -1,6 +1,7 @@
 """Technical indicators used by the example trading strategy."""
 
 from collections.abc import Sequence
+import math
 
 
 def moving_average(prices: Sequence[float], window: int) -> list[float | None]:
@@ -15,6 +16,8 @@ def moving_average(prices: Sequence[float], window: int) -> list[float | None]:
     for price in values:
         if not isinstance(price, (int, float)) or isinstance(price, bool):
             raise TypeError("prices must contain only numbers")
+        if not math.isfinite(price):
+            raise ValueError("prices must contain finite numbers")
         if price < 0:
             raise ValueError("prices must not be negative")
 
