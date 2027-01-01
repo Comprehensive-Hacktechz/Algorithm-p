@@ -16,9 +16,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/p/algorithm-p
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
