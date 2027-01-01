@@ -16,6 +16,18 @@ Python 3.11 or newer is required.
 python -m pip install -e .
 ```
 
+For a published package, use:
+
+```bash
+python -m pip install algorithm-p
+```
+
+For testing the GitHub release before PyPI publication is configured:
+
+```bash
+python -m pip install https://github.com/Comprehensive-Hacktechz/Algorithm-p/releases/download/v0.1.0/algorithm_p-0.1.0-py3-none-any.whl
+```
+
 ## Use
 
 ```python
