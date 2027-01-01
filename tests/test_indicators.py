@@ -1,3 +1,4 @@
+import math
 import pytest
 
 from algorithm_p.indicators import moving_average, moving_average_crossover_signals
@@ -17,3 +18,9 @@ def test_crossover_detects_bullish_and_bearish_signals():
     signals = moving_average_crossover_signals(prices, fast_window=2, slow_window=3)
     assert 1 in signals
     assert -1 in signals
+
+
+@pytest.mark.parametrize("invalid_price", [math.inf, math.nan, -1])
+def test_moving_average_rejects_invalid_prices(invalid_price):
+    with pytest.raises(ValueError):
+        moving_average([10, invalid_price], 2)

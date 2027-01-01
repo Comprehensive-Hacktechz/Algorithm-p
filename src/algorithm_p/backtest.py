@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from collections.abc import Sequence
+import math
 
 from .indicators import moving_average_crossover_signals
 
@@ -40,7 +41,13 @@ def backtest_moving_average(
     values = list(prices)
     if not values:
         return BacktestResult(initial_cash, initial_cash, initial_cash, 0.0, (), ())
-    if any(not isinstance(price, (int, float)) or isinstance(price, bool) or price <= 0 for price in values):
+    if any(
+        not isinstance(price, (int, float))
+        or isinstance(price, bool)
+        or not math.isfinite(price)
+        or price <= 0
+        for price in values
+    ):
         raise ValueError("prices must contain positive numbers")
 
     signals = moving_average_crossover_signals(values, fast_window, slow_window)
